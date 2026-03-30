@@ -17,7 +17,7 @@ const infoCards = [
 
 export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
-  const [status, setStatus] = useState(null); // null | 'loading' | 'success' | 'error'
+  const [status, setStatus] = useState(null); // null | 'loading' | 'success' | 'error' | 'timeout'
   const [errors, setErrors] = useState({});
 
   const validate = () => {
@@ -35,16 +35,26 @@ export default function Contact() {
     setErrors({});
     setStatus('loading');
     try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 60000);
+
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
+        signal: controller.signal,
       });
+
+      clearTimeout(timeout);
       if (!res.ok) throw new Error();
       setStatus('success');
       setForm({ name: '', email: '', message: '' });
-    } catch {
-      setStatus('error');
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        setStatus('timeout');
+      } else {
+        setStatus('error');
+      }
     }
   };
 
@@ -203,6 +213,7 @@ export default function Contact() {
                         {errors.message && <p className="text-xs text-red-400 mt-1">{errors.message}</p>}
                       </div>
 
+                      {/* Error messages */}
                       {status === 'error' && (
                         <motion.p
                           initial={{ opacity: 0 }}
@@ -213,11 +224,22 @@ export default function Contact() {
                         </motion.p>
                       )}
 
+                      {status === 'timeout' && (
+                        <motion.p
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          className="text-sm text-orange-400 text-center"
+                        >
+                          ⏳ Server is waking up! Please wait 30 seconds and try again.
+                        </motion.p>
+                      )}
+
+                      {/* Submit button */}
                       <motion.button
                         onClick={handleSubmit}
                         whileHover={{ scale: 1.02, boxShadow: '0 15px 30px rgba(102,126,234,0.3)' }}
                         whileTap={{ scale: 0.98 }}
-                        disabled={status === 'loading'}
+                        disabled={status === 'loading' || status === 'timeout'}
                         className="w-full py-4 rounded-xl text-white font-bold transition-all disabled:opacity-70"
                         style={{ backgroundImage: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' }}
                       >
@@ -228,9 +250,9 @@ export default function Contact() {
                               transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }}
                               className="w-4 h-4 border-2 border-white border-t-transparent rounded-full inline-block"
                             />
-                            Sending...
+                            Sending... (server may be waking up ⏳)
                           </span>
-                        ) : 'Send Message 🚀'}
+                        ) : status === 'timeout' ? '⏳ Try again in 30s' : 'Send Message 🚀'}
                       </motion.button>
 
                     </div>
@@ -246,7 +268,7 @@ export default function Contact() {
       {/* Footer */}
       <footer className="py-8 px-6 border-t border-gray-100 bg-white">
         <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-         <p className="text-sm text-gray-400 -ml-45 ">
+          <p className="text-sm text-gray-400 ml-6">
             No designers were harmed in the making of this portfolio. Just one developer, too much coffee ☕, and a deep fear of Comic Sans.
           </p>
           <div className="flex gap-4">
