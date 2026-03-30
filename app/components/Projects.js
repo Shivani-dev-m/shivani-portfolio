@@ -1,6 +1,6 @@
 'use client';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useState } from 'react';
+import { motion, AnimatePresence, useMotionValue, useTransform, useSpring } from 'framer-motion';
+import { useState, useRef } from 'react';
 
 const projects = [
   {
@@ -80,6 +80,113 @@ const projects = [
 
 const categories = ["All", "Fullstack", "Enterprise", "AI / Enterprise", "E-Commerce", "Dashboard", "Internal Tool"];
 
+function TiltCard({ p, onClick }) {
+  const ref = useRef(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [8, -8]), { stiffness: 300, damping: 30 });
+  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-8, 8]), { stiffness: 300, damping: 30 });
+  const glareX = useTransform(x, [-0.5, 0.5], ['0%', '100%']);
+  const glareY = useTransform(y, [-0.5, 0.5], ['0%', '100%']);
+
+  const handleMouseMove = (e) => {
+    const rect = ref.current.getBoundingClientRect();
+    x.set((e.clientX - rect.left) / rect.width - 0.5);
+    y.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      onClick={onClick}
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.9 }}
+      whileHover={{ z: 20 }}
+      style={{
+        rotateX,
+        rotateY,
+        transformStyle: 'preserve-3d',
+        perspective: 1000,
+      }}
+      className="relative bg-white rounded-2xl p-6 border border-gray-100 cursor-pointer group transition-shadow hover:shadow-2xl"
+    >
+      {/* Glare effect */}
+      <motion.div
+        className="absolute inset-0 rounded-2xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity"
+        style={{
+          background: useTransform(
+            [glareX, glareY],
+            ([gx, gy]) => `radial-gradient(circle at ${gx} ${gy}, rgba(255,255,255,0.15), transparent 60%)`
+          ),
+        }}
+      />
+
+      {/* Top */}
+      <div className="flex items-start justify-between mb-4" style={{ transform: 'translateZ(20px)' }}>
+        <motion.div
+          whileHover={{ rotate: 10, scale: 1.1 }}
+          className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl"
+          style={{ background: `${p.color}15` }}
+        >
+          {p.emoji}
+        </motion.div>
+        <div className="flex items-center gap-2">
+          {p.confidential && (
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-gray-100 text-gray-400">
+              🔒 Confidential
+            </span>
+          )}
+          <span className="text-xs font-semibold px-3 py-1 rounded-full"
+            style={{ background: `${p.color}15`, color: p.color }}>
+            {p.category}
+          </span>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div style={{ transform: 'translateZ(15px)' }}>
+        <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-violet-600 transition-colors">{p.title}</h3>
+        <p className="text-sm text-gray-500 leading-relaxed mb-4 line-clamp-3">{p.description}</p>
+      </div>
+
+      {/* Tags */}
+      <div className="flex flex-wrap gap-1.5 mb-5" style={{ transform: 'translateZ(10px)' }}>
+        {p.tags.slice(0, 3).map(tag => (
+          <span key={tag} className="text-xs px-2.5 py-1 bg-gray-50 text-gray-500 rounded-full border border-gray-100 font-medium">
+            {tag}
+          </span>
+        ))}
+        {p.tags.length > 3 && (
+          <span className="text-xs px-2.5 py-1 bg-gray-50 text-gray-400 rounded-full border border-gray-100">
+            +{p.tags.length - 3}
+          </span>
+        )}
+      </div>
+
+      {/* Footer */}
+      <div className="flex items-center justify-between pt-4 border-t border-gray-50" style={{ transform: 'translateZ(10px)' }}>
+        <span className="text-xs text-violet-500 font-semibold group-hover:underline">View Details →</span>
+        {!p.confidential && p.github && (
+          <a href={p.github} target="_blank" rel="noreferrer"
+            onClick={e => e.stopPropagation()}
+            className="text-xs text-gray-400 hover:text-gray-700 transition-colors font-medium">
+            GitHub ↗
+          </a>
+        )}
+      </div>
+    </motion.div>
+  );
+}
+
 export default function Projects() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [selected, setSelected] = useState(null);
@@ -97,7 +204,6 @@ export default function Projects() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
           className="text-center mb-12"
         >
           <span className="text-sm font-medium text-violet-500 tracking-widest uppercase">What I've Built</span>
@@ -134,69 +240,7 @@ export default function Projects() {
         <motion.div layout className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           <AnimatePresence>
             {filtered.map((p, i) => (
-              <motion.div
-                key={p.id}
-                layout
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.3, delay: i * 0.07 }}
-                whileHover={{ y: -8, boxShadow: '0 30px 60px rgba(102,126,234,0.15)' }}
-                onClick={() => setSelected(p)}
-                className="bg-white rounded-2xl p-6 border border-gray-100 cursor-pointer group transition-all"
-              >
-                {/* Top */}
-                <div className="flex items-start justify-between mb-4">
-                  <motion.div
-                    whileHover={{ rotate: 10, scale: 1.1 }}
-                    className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl"
-                    style={{ background: `${p.color}15` }}
-                  >
-                    {p.emoji}
-                  </motion.div>
-                  <div className="flex items-center gap-2">
-                    {p.confidential && (
-                      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-gray-100 text-gray-400">
-                        🔒 Confidential
-                      </span>
-                    )}
-                    <span className="text-xs font-semibold px-3 py-1 rounded-full"
-                      style={{ background: `${p.color}15`, color: p.color }}>
-                      {p.category}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Content */}
-                <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-violet-600 transition-colors">{p.title}</h3>
-                <p className="text-sm text-gray-500 leading-relaxed mb-4 line-clamp-3">{p.description}</p>
-
-                {/* Tags */}
-                <div className="flex flex-wrap gap-1.5 mb-5">
-                  {p.tags.slice(0, 3).map(tag => (
-                    <span key={tag} className="text-xs px-2.5 py-1 bg-gray-50 text-gray-500 rounded-full border border-gray-100 font-medium">
-                      {tag}
-                    </span>
-                  ))}
-                  {p.tags.length > 3 && (
-                    <span className="text-xs px-2.5 py-1 bg-gray-50 text-gray-400 rounded-full border border-gray-100">
-                      +{p.tags.length - 3}
-                    </span>
-                  )}
-                </div>
-
-                {/* Footer */}
-                <div className="flex items-center justify-between pt-4 border-t border-gray-50">
-                  <span className="text-xs text-violet-500 font-semibold group-hover:underline">View Details →</span>
-                  {!p.confidential && p.github && (
-                    <a href={p.github} target="_blank" rel="noreferrer"
-                      onClick={e => e.stopPropagation()}
-                      className="text-xs text-gray-400 hover:text-gray-700 transition-colors font-medium">
-                      GitHub ↗
-                    </a>
-                  )}
-                </div>
-              </motion.div>
+              <TiltCard key={p.id} p={p} onClick={() => setSelected(p)} />
             ))}
           </AnimatePresence>
         </motion.div>
@@ -219,7 +263,6 @@ export default function Projects() {
                 onClick={e => e.stopPropagation()}
                 className="bg-white rounded-3xl p-8 max-w-lg w-full shadow-2xl max-h-[90vh] overflow-y-auto"
               >
-                {/* Modal header */}
                 <div className="flex items-start justify-between mb-6">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl"
@@ -242,7 +285,6 @@ export default function Projects() {
 
                 <p className="text-gray-600 text-sm leading-relaxed mb-6">{selected.longDesc}</p>
 
-                {/* Highlights */}
                 <div className="mb-6">
                   <p className="text-sm font-bold text-gray-800 mb-3">Key Highlights</p>
                   <div className="flex flex-col gap-2">
@@ -262,7 +304,6 @@ export default function Projects() {
                   </div>
                 </div>
 
-                {/* All tags */}
                 <div className="flex flex-wrap gap-2 mb-6">
                   {selected.tags.map(tag => (
                     <span key={tag} className="text-xs px-3 py-1.5 rounded-full font-medium border"
@@ -272,7 +313,6 @@ export default function Projects() {
                   ))}
                 </div>
 
-                {/* Actions */}
                 <div className="flex gap-3">
                   {!selected.confidential && selected.github ? (
                     <motion.a
@@ -289,7 +329,6 @@ export default function Projects() {
                     </div>
                   )}
                 </div>
-
               </motion.div>
             </motion.div>
           )}

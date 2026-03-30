@@ -1,6 +1,5 @@
 'use client';
 import { motion } from 'framer-motion';
-import { useState } from 'react';
 
 const experiences = [
   {
@@ -8,8 +7,9 @@ const experiences = [
     role: "Software Development Engineer (SDE-2)",
     period: "June 2025 – Present",
     location: "Mumbai, Maharashtra",
-    color: "#667eea",
     logo: "PS",
+    color: "#667eea",
+    current: true,
     tags: ["React.js", "TypeScript", "Stellantis", "Saudia Airlines"],
     highlights: [
       "Delivered enterprise-grade frontend solutions for global automotive client Stellantis using React.js & TypeScript",
@@ -24,8 +24,9 @@ const experiences = [
     role: "Software Development Engineer (SDE-1)",
     period: "July 2022 – April 2025",
     location: "Mumbai, Maharashtra",
+    logo: "JPL",
     color: "#764ba2",
-    logo: "JP",
+    current: false,
     tags: ["React.js", "Redux", "Node.js", "Firebase", "Material UI"],
     highlights: [
       "Engineered scalable Admin Dashboard using React.js, Redux, MUI — boosted Lighthouse scores by ~30%",
@@ -36,31 +37,44 @@ const experiences = [
       "Conducted 20+ interviews during Jio's fresher hiring drives",
     ],
   },
+  
+  {
+    company: "Gyan Ganga Institute",
+    role: "B.Tech — Electronics & Communication",
+    period: "Sept 2018 – May 2022",
+    location: "9.0 CGPA • Academic Excellence",
+    logo: "🎓",
+    color: "#43e97b",
+    current: false,
+    tags: ["9.0 CGPA", "ECE", "B.Tech"],
+    highlights: [
+      "Graduated with 9.0 CGPA",
+      "Strong foundation in problem solving & logic",
+      "Kickstarted frontend journey during college projects",
+    ],
+  },
 ];
 
 const stats = [
   { value: "3+", label: "Years Experience" },
   { value: "2", label: "Companies" },
-  { value: "5+", label: "Major Projects" },
+  { value: "6+", label: "Major Projects" },
   { value: "2x", label: "Award Winner" },
 ];
 
 export default function Experience() {
-  const [active, setActive] = useState(0);
-
   return (
     <section id="experience" className="py-24 px-6 bg-white overflow-hidden">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-4xl mx-auto">
 
         {/* Heading */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
           className="text-center mb-16"
         >
-          <span className="text-sm font-medium text-violet-500 tracking-widest uppercase">Where I've Worked</span>
+          <span className="text-sm font-medium text-violet-500 tracking-widest uppercase">My Journey</span>
           <h2 className="text-4xl font-bold text-gray-900 mt-2">Experience</h2>
           <p className="text-gray-400 mt-3 max-w-xl mx-auto">Enterprise clients, real impact, production-grade solutions</p>
         </motion.div>
@@ -70,8 +84,7 @@ export default function Experience() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16"
+          className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-20"
         >
           {stats.map((s, i) => (
             <motion.div
@@ -92,118 +105,105 @@ export default function Experience() {
           ))}
         </motion.div>
 
-        {/* Tab selector */}
-        <div className="flex gap-3 mb-8 justify-center flex-wrap">
-          {experiences.map((e, i) => (
-            <motion.button
-              key={e.company}
-              onClick={() => setActive(i)}
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              className={`px-6 py-3 rounded-full text-sm font-semibold transition-all border ${
-                active === i
-                  ? 'text-white border-transparent shadow-lg'
-                  : 'text-gray-500 border-gray-200 bg-white hover:border-violet-200'
-              }`}
-              style={active === i ? { backgroundImage: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' } : {}}
-            >
-              {e.company}
-            </motion.button>
-          ))}
-        </div>
+        {/* Vertical Timeline */}
+        <div className="relative">
 
-        {/* Active experience card */}
-        <motion.div
-          key={active}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="bg-gray-50 border border-gray-100 rounded-3xl p-8 md:p-10"
-        >
-          {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-black text-lg shadow-lg"
-                style={{ backgroundImage: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' }}>
-                {experiences[active].logo}
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-gray-900">{experiences[active].role}</h3>
-                <p className="text-violet-500 font-semibold">{experiences[active].company}</p>
-                <p className="text-sm text-gray-400">{experiences[active].location}</p>
-              </div>
-            </div>
-            <span className="inline-flex items-center gap-2 bg-white border border-gray-200 text-gray-500 text-sm font-medium px-4 py-2 rounded-full self-start md:self-auto">
-              📅 {experiences[active].period}
-            </span>
-          </div>
+          {/* Vertical line */}
+          <div className="absolute left-6 md:left-1/2 top-0 bottom-0 w-px bg-gray-100 -translate-x-1/2" />
 
-          {/* Tags */}
-          <div className="flex flex-wrap gap-2 mb-8">
-            {experiences[active].tags.map(tag => (
-              <motion.span
-                key={tag}
-                whileHover={{ scale: 1.05, y: -2 }}
-                className="text-xs font-semibold px-3 py-1.5 rounded-full border"
-                style={{ background: '#667eea10', borderColor: '#667eea30', color: '#667eea' }}
-              >
-                {tag}
-              </motion.span>
-            ))}
-          </div>
-
-          {/* Highlights */}
-          <div className="flex flex-col gap-3">
-            {experiences[active].highlights.map((h, i) => (
+          <div className="flex flex-col gap-12">
+            {experiences.map((e, i) => (
               <motion.div
-                key={i}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.08 }}
-                className="flex items-start gap-3 group"
+                key={e.company}
+                initial={{ opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                className={`relative flex flex-col ${i % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'} gap-8 md:gap-0`}
               >
-                <motion.span
-                  whileHover={{ scale: 1.3, rotate: 10 }}
-                  className="mt-1 w-5 h-5 rounded-full flex items-center justify-center text-white text-xs flex-shrink-0"
-                  style={{ backgroundImage: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' }}
-                >
-                  ✓
-                </motion.span>
-                <p className="text-gray-600 text-sm leading-relaxed group-hover:text-gray-900 transition-colors">{h}</p>
+                {/* Timeline node */}
+                <div className="absolute left-6 md:left-1/2 -translate-x-1/2 z-10">
+                  <motion.div
+                    whileInView={{ scale: [0, 1.2, 1] }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.4, delay: i * 0.1 }}
+                    className="w-12 h-12 rounded-full flex items-center justify-center text-white font-black text-sm shadow-lg border-4 border-white"
+                    style={{ backgroundImage: `linear-gradient(135deg, ${e.color}, #764ba2)` }}
+                  >
+                    {e.logo}
+                  </motion.div>
+                  {e.current && (
+                    <motion.div
+                      animate={{ scale: [1, 1.5, 1], opacity: [0.5, 0, 0.5] }}
+                      transition={{ repeat: Infinity, duration: 2 }}
+                      className="absolute inset-0 rounded-full"
+                      style={{ background: e.color, opacity: 0.3 }}
+                    />
+                  )}
+                </div>
+
+                {/* Spacer for opposite side */}
+                <div className="hidden md:block md:w-1/2" />
+
+                {/* Card */}
+                <div className={`ml-16 md:ml-0 md:w-1/2 ${i % 2 === 0 ? 'md:pl-10' : 'md:pr-10'}`}>
+                  <motion.div
+                    whileHover={{ y: -4, boxShadow: '0 25px 50px rgba(102,126,234,0.12)' }}
+                    className="bg-gray-50 border border-gray-100 rounded-2xl p-6 transition-all"
+                  >
+                    {/* Header */}
+                    <div className="flex items-start justify-between mb-3">
+                      <div>
+                        <h3 className="text-lg font-bold text-gray-900">{e.role}</h3>
+                        <p className="font-semibold text-sm" style={{ color: e.color }}>{e.company}</p>
+                        <p className="text-xs text-gray-400 mt-0.5">{e.location}</p>
+                      </div>
+                      {e.current && (
+                        <span className="text-xs font-semibold px-2.5 py-1 rounded-full text-white flex-shrink-0"
+                          style={{ backgroundImage: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
+                          Current
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Period */}
+                    <p className="text-xs text-gray-400 font-medium mb-4">📅 {e.period}</p>
+
+                    {/* Tags */}
+                    <div className="flex flex-wrap gap-1.5 mb-4">
+                      {e.tags.map(tag => (
+                        <span key={tag} className="text-xs font-semibold px-2.5 py-1 rounded-full border"
+                          style={{ background: `${e.color}10`, borderColor: `${e.color}30`, color: e.color }}>
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* Highlights */}
+                    <div className="flex flex-col gap-2">
+                      {e.highlights.map((h, j) => (
+                        <motion.div
+                          key={j}
+                          initial={{ opacity: 0, x: -10 }}
+                          whileInView={{ opacity: 1, x: 0 }}
+                          viewport={{ once: true }}
+                          transition={{ delay: j * 0.06 }}
+                          className="flex items-start gap-2"
+                        >
+                          <span className="w-4 h-4 rounded-full flex items-center justify-center text-white text-xs flex-shrink-0 mt-0.5"
+                            style={{ backgroundImage: `linear-gradient(135deg, ${e.color}, #764ba2)` }}>
+                            ✓
+                          </span>
+                          <p className="text-xs text-gray-600 leading-relaxed">{h}</p>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </motion.div>
+                </div>
               </motion.div>
             ))}
           </div>
-        </motion.div>
-
-        {/* Education */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="mt-10 bg-gray-50 border border-gray-100 rounded-3xl p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
-        >
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-white border border-gray-200 flex items-center justify-center text-2xl shadow-sm">
-              🎓
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-gray-900">B.Tech — Electronics & Communication</h3>
-              <p className="text-violet-500 font-semibold text-sm">Gyan Ganga Institute of Technology Sciences</p>
-              <p className="text-sm text-gray-400">September 2018 – May 2022</p>
-            </div>
-          </div>
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            className="flex items-center gap-2 bg-white border border-violet-100 px-5 py-3 rounded-full shadow-sm"
-          >
-            <span className="text-2xl">⭐</span>
-            <div>
-              <p className="text-sm font-bold text-gray-800">9.0 CGPA</p>
-              <p className="text-xs text-gray-400">Academic Excellence</p>
-            </div>
-          </motion.div>
-        </motion.div>
+        </div>
 
       </div>
     </section>

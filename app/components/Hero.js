@@ -12,20 +12,9 @@ const floatingShapes = [
 ];
 
 export default function Hero() {
-  const cursorRef = useRef(null);
-  const cursorDotRef = useRef(null);
   const textRef = useRef(null);
 
   useEffect(() => {
-    // Custom cursor
-    const cursor = cursorRef.current;
-    const dot = cursorDotRef.current;
-    const moveCursor = (e) => {
-      gsap.to(cursor, { x: e.clientX - 20, y: e.clientY - 20, duration: 0.4, ease: 'power2.out' });
-      gsap.to(dot, { x: e.clientX - 4, y: e.clientY - 4, duration: 0.1 });
-    };
-    window.addEventListener('mousemove', moveCursor);
-
     // Text split animation
     const chars = textRef.current?.querySelectorAll('.char');
     if (chars) {
@@ -34,18 +23,12 @@ export default function Hero() {
         { opacity: 1, y: 0, rotationX: 0, duration: 0.8, stagger: 0.05, ease: 'back.out(1.7)', delay: 0.5 }
       );
     }
-
-    return () => window.removeEventListener('mousemove', moveCursor);
   }, []);
 
   const name = "Shivani.";
 
   return (
     <section id="about" className="min-h-screen flex items-center justify-center px-6 pt-20 relative overflow-hidden">
-
-      {/* Custom Cursor */}
-      <div ref={cursorRef} className="fixed w-10 h-10 rounded-full border-2 border-violet-400 pointer-events-none z-[9999] mix-blend-difference" style={{ top: 0, left: 0 }} />
-      <div ref={cursorDotRef} className="fixed w-2 h-2 rounded-full bg-violet-500 pointer-events-none z-[9999]" style={{ top: 0, left: 0 }} />
 
       {/* Animated background blobs */}
       {floatingShapes.map((s, i) => (
@@ -102,7 +85,7 @@ export default function Hero() {
         </motion.div>
 
         {/* Animated name */}
-        <div ref={textRef} className="text-6xl md:text-8xl font-black text-gray-900 mb-4 leading-none perspective-1000">
+        <div ref={textRef} className="text-6xl md:text-8xl font-black text-gray-900 mb-4 leading-none">
           {"Hi, I'm ".split('').map((c, i) => (
             <span key={i} className="char inline-block" style={{ opacity: 0 }}>
               {c === ' ' ? '\u00A0' : c}
@@ -123,7 +106,7 @@ export default function Hero() {
           ))}
         </div>
 
-        {/* Tagline with typewriter feel */}
+        {/* Tags */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -192,7 +175,7 @@ Frontend is my art — 3+ years delivering for Stellantis, Jio B2B Clients & Sau
           transition={{ delay: 2.2 }}
           className="flex flex-wrap justify-center gap-3"
         >
-          {['Next.js', 'React', 'Tailwind', 'Node.js', 'PostgreSQL', 'Supabase'].map((tech, i) => (
+          {['Next.js', 'React', "Tailwindcss", 'TypeScript', 'Node.js', 'PostgreSQL', 'Supabase'].map((tech, i) => (
             <motion.span
               key={tech}
               animate={{ y: [0, -6, 0] }}
