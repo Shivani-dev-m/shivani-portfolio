@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 
 const skills = {
   Frontend: [
-    "React.js", "TypeScript", "Next.js", "JavaScript (ES6+)",
+    "React.js", "TypeScript", "Next.js", "Vanilla.js", "JavaScript (ES6+)",
     "Tailwind CSS", "Material UI", "Redux (Thunk/Saga)",
     "Storybook", "HTML5", "CSS3", "Context API", "Responsive Design"
   ],

@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 const socials = [
   { label: "GitHub", icon: "🐙", href: "https://github.com/ShivaniRIL" },
-  { label: "LinkedIn", icon: "💼", href: "https://linkedin.com/in/shivani-chourasiya" },
+  { label: "LinkedIn", icon: "💼", href: " https://www.linkedin.com/in/shivani1630" },
   { label: "Email", icon: "📧", href: "mailto:shivanichourasiya53@gmail.com" },
 ];
 
