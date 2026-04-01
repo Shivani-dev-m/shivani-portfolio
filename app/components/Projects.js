@@ -5,6 +5,26 @@ import { useState, useRef } from 'react';
 const projects = [
   {
     id: 1,
+    title: "DevLens AI",
+    category: "Fullstack",
+    emoji: "⬡",
+    confidential: false,
+    description: "An AI-powered frontend code auditor — paste any public GitHub repo URL to get an interactive dependency graph, structured AI code review, and a shareable audit report.",
+    longDesc: "Built end-to-end as a portfolio project to demonstrate full-stack depth. Fetches repo file trees via GitHub API, parses import relationships, and renders a hierarchical D3.js dependency graph with depth-based color encoding. AI review is powered by Groq (Llama 3.3 70B) with a structured 5-section prompt. Reports are saved to Supabase with UUID-based shareable URLs. Features CSS variable theming for instant dark/light mode switching.",
+    tags: ["Next.js 15", "TypeScript", "D3.js", "Groq", "Supabase"],
+    color: "#ff0072",
+    highlights: [
+      "Interactive hierarchical dependency graph using D3.js",
+      "AI code review via Groq (Llama 3.3) — architecture, issues, performance risks",
+      "Shareable audit reports with UUID-based URLs stored in Supabase",
+      "Clean service layer separating GitHub fetching, import parsing, and AI logic",
+      "CSS variable theming — instant dark/light mode with no component rerenders",
+    ],
+    github: "https://github.com/ShivaniRIL/devlens-ai",
+    live: "https://devlens-ai-shivanirils-projects.vercel.app",
+  },
+  {
+    id: 2,
     title: "Retail Store Management System",
     category: "Fullstack",
     emoji: "🏪",
@@ -17,7 +37,7 @@ const projects = [
     github: "https://github.com/ShivaniRIL",
   },
   {
-    id: 2,
+    id: 3,
     title: "AI-Powered Chatbot Platform",
     category: "AI / Enterprise",
     emoji: "🤖",
@@ -29,7 +49,7 @@ const projects = [
     highlights: ["Automated internal support workflows", "Improved operational query resolution", "Enterprise-scale architecture", "Built with TypeScript for reliability"],
   },
   {
-    id: 3,
+    id: 4,
     title: "Stellantis Frontend Platform",
     category: "Enterprise",
     emoji: "🚗",
@@ -41,7 +61,7 @@ const projects = [
     highlights: ["Legacy JS → TypeScript migration", "Reusable component architecture", "Critical RCA & production bug fixes", "Storybook component documentation"],
   },
   {
-    id: 4,
+    id: 5,
     title: "Jio B2B E-Commerce Platform",
     category: "E-Commerce",
     emoji: "🛒",
@@ -53,7 +73,7 @@ const projects = [
     highlights: ["Add-to-Cart & Payment Status flows", "eFund approvals & eTop-up workflows", "Reusable UI component library", "~30% Lighthouse score improvement"],
   },
   {
-    id: 5,
+    id: 6,
     title: "Video Streaming Onboarding App",
     category: "Internal Tool",
     emoji: "🎬",
@@ -65,7 +85,7 @@ const projects = [
     highlights: ["25% reduction in manual onboarding", "Role-based access & content tracking", "70% test automation via Jenkins", "Recognized by 100+ developers org-wide"],
   },
   {
-    id: 6,
+    id: 7,
     title: "Admin Dashboard — Jio Internal Ops",
     category: "Dashboard",
     emoji: "📊",
@@ -239,7 +259,7 @@ export default function Projects() {
         {/* Project grid */}
         <motion.div layout className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           <AnimatePresence>
-            {filtered.map((p, i) => (
+            {filtered.map((p) => (
               <TiltCard key={p.id} p={p} onClick={() => setSelected(p)} />
             ))}
           </AnimatePresence>
@@ -313,21 +333,32 @@ export default function Projects() {
                   ))}
                 </div>
 
+                {/* Action buttons */}
                 <div className="flex gap-3">
+                  {selected.live && (
+                    <motion.a
+                      href={selected.live} target="_blank" rel="noreferrer"
+                      whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
+                      className="flex-1 py-3 rounded-xl text-center text-sm font-semibold text-white"
+                      style={{ backgroundImage: 'linear-gradient(135deg, #ff0072 0%, #764ba2 100%)' }}
+                    >
+                      Live Demo ↗
+                    </motion.a>
+                  )}
                   {!selected.confidential && selected.github ? (
                     <motion.a
                       href={selected.github} target="_blank" rel="noreferrer"
                       whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-                      className="flex-1 py-3 rounded-xl text-center text-sm font-semibold text-white"
+                      className={`${selected.live ? '' : 'flex-1'} px-6 py-3 rounded-xl text-center text-sm font-semibold text-white`}
                       style={{ backgroundImage: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' }}
                     >
-                      View on GitHub ↗
+                      GitHub ↗
                     </motion.a>
-                  ) : (
+                  ) : !selected.live ? (
                     <div className="flex-1 py-3 rounded-xl text-center text-sm font-semibold text-gray-400 bg-gray-50 border border-gray-100 flex items-center justify-center gap-2">
                       🔒 Source code is confidential
                     </div>
-                  )}
+                  ) : null}
                 </div>
               </motion.div>
             </motion.div>
