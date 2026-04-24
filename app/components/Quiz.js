@@ -19,6 +19,7 @@ import {
   CheckCircleIcon as CheckCircleSolid,
   XCircleIcon as XCircleSolid,
 } from "@heroicons/react/24/solid";
+import { useTheme } from "./ThemeProvider";
 
 /* ─────────────────────────────────────────────
    DATA
@@ -185,7 +186,7 @@ const categoryConfig = {
 ───────────────────────────────────────────── */
 const LABELS = ["A", "B", "C", "D"];
 
-function OptionButton({ opt, index, selected, answer, onSelect }) {
+function OptionButton({ opt, index, selected, answer, onSelect, isDark }) {
   const isCorrect = index === answer;
   const isSelected = index === selected;
   const isRevealed = selected !== null;
@@ -199,28 +200,28 @@ function OptionButton({ opt, index, selected, answer, onSelect }) {
 
   const styles = {
     idle: {
-      border: "rgba(99,102,241,0.15)",
-      bg: "rgba(255,255,255,0.03)",
-      text: "rgba(255,255,255,0.78)",
-      labelBg: "rgba(99,102,241,0.15)",
+      border: isDark ? "rgba(99,102,241,0.15)" : "rgba(99,102,241,0.2)",
+      bg: isDark ? "rgba(255,255,255,0.03)" : "#ffffff",
+      text: isDark ? "rgba(255,255,255,0.78)" : "#374151",
+      labelBg: isDark ? "rgba(99,102,241,0.15)" : "rgba(99,102,241,0.08)",
     },
     correct: {
       border: "rgba(52,211,153,0.6)",
       bg: "rgba(52,211,153,0.08)",
-      text: "#6ee7b7",
+      text: isDark ? "#6ee7b7" : "#059669",
       labelBg: "rgba(52,211,153,0.25)",
     },
     wrong: {
       border: "rgba(248,113,113,0.6)",
       bg: "rgba(248,113,113,0.08)",
-      text: "#fca5a5",
+      text: isDark ? "#fca5a5" : "#dc2626",
       labelBg: "rgba(248,113,113,0.25)",
     },
     dim: {
-      border: "rgba(255,255,255,0.05)",
-      bg: "rgba(255,255,255,0.01)",
-      text: "rgba(255,255,255,0.25)",
-      labelBg: "rgba(255,255,255,0.06)",
+      border: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.05)",
+      bg: isDark ? "rgba(255,255,255,0.01)" : "rgba(0,0,0,0.01)",
+      text: isDark ? "rgba(255,255,255,0.25)" : "rgba(0,0,0,0.25)",
+      labelBg: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)",
     },
   };
 
@@ -380,9 +381,35 @@ export default function Quiz() {
   };
 
   /* ── shared card style ── */
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
+
+  // Color tokens
+  const sectionBg = isDark ? "#0a0a0f" : "#ffffff";
+  const headingColor = isDark ? "#ffffff" : "#111827";
+  const subColor = isDark ? "rgba(255,255,255,0.4)" : "#9ca3af";
+  const cardBg = isDark ? "rgba(255,255,255,0.03)" : "#ffffff";
+  const cardBorder = isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.07)";
+  const progressTrack = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
+  const questionColor = isDark ? "#ffffff" : "#111827";
+  const counterColor = isDark ? "rgba(255,255,255,0.35)" : "#9ca3af";
+  const counterDimColor = isDark ? "rgba(255,255,255,0.18)" : "#d1d5db";
+  const factTextColor = isDark ? "rgba(255,255,255,0.55)" : "#6b7280";
+  const factLabelColor = isDark ? "#c4b5fd" : "#7c3aed";
+  const statCardBg = isDark ? "rgba(255,255,255,0.03)" : "#f9fafb";
+  const statCardBorder = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
+  const statLabelColor = isDark ? "rgba(255,255,255,0.35)" : "#9ca3af";
+  const statValColor = isDark ? "#ffffff" : "#111827";
+  const descColor = isDark ? "rgba(255,255,255,0.38)" : "#9ca3af";
+  const resultMsgColor = isDark ? "rgba(255,255,255,0.45)" : "#6b7280";
+  const resultDimColor = isDark ? "rgba(255,255,255,0.2)" : "#d1d5db";
+  const contactBtnBorder = isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.1)";
+  const contactBtnBg = isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)";
+  const contactBtnText = isDark ? "rgba(255,255,255,0.6)" : "#6b7280";
+
   const card = {
-    background: "rgba(255,255,255,0.03)",
-    border: "1px solid rgba(255,255,255,0.07)",
+    background: cardBg,
+    border: `1px solid ${cardBorder}`,
     borderRadius: 24,
     padding: "2rem",
   };
@@ -391,10 +418,7 @@ export default function Quiz() {
     <section
       id="quiz"
       className="py-28 px-4 overflow-hidden relative"
-      style={{
-        background:
-          "linear-gradient(160deg, #0a0a0f 0%, #0f0a1e 50%, #0a0f0a 100%)",
-      }}
+      style={{ background: sectionBg }}
     >
       {/* Subtle grid bg */}
       <div
@@ -443,12 +467,15 @@ export default function Quiz() {
             <SparklesIcon className="w-3.5 h-3.5" />
             Fun Zone
           </div>
-          <h2 className="text-4xl sm:text-5xl font-black tracking-tight text-white mb-3">
+          <h2
+            className="text-4xl sm:text-5xl font-black tracking-tight mb-3"
+            style={{ color: headingColor }}
+          >
             Think You're <span style={{ color: "#a78bfa" }}>Smart?</span> 🧠
           </h2>
           <p
             className="text-sm leading-relaxed max-w-sm mx-auto"
-            style={{ color: "rgba(255,255,255,0.4)" }}
+            style={{ color: subColor }}
           >
             About Shivani + GK + Tech trivia. No Googling. Emoji reactions
             guaranteed.
@@ -500,15 +527,20 @@ export default function Quiz() {
                     key={label}
                     className="flex flex-col items-center gap-1.5 py-4 rounded-2xl"
                     style={{
-                      background: "rgba(255,255,255,0.03)",
-                      border: "1px solid rgba(255,255,255,0.06)",
+                      background: statCardBg,
+                      border: `1px solid ${statCardBorder}`,
                     }}
                   >
                     <Icon className="w-5 h-5" style={{ color: "#a78bfa" }} />
-                    <span className="text-xl font-black text-white">{val}</span>
+                    <span
+                      className="text-xl font-black"
+                      style={{ color: statValColor }}
+                    >
+                      {val}
+                    </span>
                     <span
                       className="text-[11px] font-medium"
-                      style={{ color: "rgba(255,255,255,0.35)" }}
+                      style={{ color: statLabelColor }}
                     >
                       {label}
                     </span>
@@ -518,7 +550,7 @@ export default function Quiz() {
 
               <p
                 className="text-center text-sm leading-relaxed mb-8"
-                style={{ color: "rgba(255,255,255,0.38)" }}
+                style={{ color: descColor }}
               >
                 Answer correctly and get roasted with love.
                 <br />
@@ -566,10 +598,10 @@ export default function Quiz() {
               <div className="flex items-center justify-between mb-3">
                 <span
                   className="text-xs font-medium"
-                  style={{ color: "rgba(255,255,255,0.35)" }}
+                  style={{ color: counterColor }}
                 >
                   {current + 1}{" "}
-                  <span style={{ color: "rgba(255,255,255,0.18)" }}>
+                  <span style={{ color: counterDimColor }}>
                     / {questions.length}
                   </span>
                 </span>
@@ -605,7 +637,7 @@ export default function Quiz() {
               {/* Progress bar */}
               <div
                 className="h-1 rounded-full mb-7 overflow-hidden"
-                style={{ background: "rgba(255,255,255,0.06)" }}
+                style={{ background: progressTrack }}
               >
                 <motion.div
                   initial={{ width: `${(current / questions.length) * 100}%` }}
@@ -624,7 +656,8 @@ export default function Quiz() {
               <motion.p
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-lg sm:text-xl font-bold text-white leading-snug mb-6"
+                className="text-lg sm:text-xl font-bold leading-snug mb-6"
+                style={{ color: questionColor }}
               >
                 {q.q}
               </motion.p>
@@ -639,6 +672,7 @@ export default function Quiz() {
                     selected={selected}
                     answer={q.answer}
                     onSelect={handleSelect}
+                    isDark={isDark}
                   />
                 ))}
               </div>
@@ -700,11 +734,11 @@ export default function Quiz() {
                     />
                     <p
                       className="text-sm leading-relaxed"
-                      style={{ color: "rgba(255,255,255,0.55)" }}
+                      style={{ color: factTextColor }}
                     >
                       <span
                         className="font-semibold"
-                        style={{ color: "#c4b5fd" }}
+                        style={{ color: factLabelColor }}
                       >
                         Did you know?{" "}
                       </span>
@@ -768,7 +802,10 @@ export default function Quiz() {
                 {result.emoji}
               </motion.div>
 
-              <h3 className="text-3xl font-black text-white mb-3">
+              <h3
+                className="text-3xl font-black mb-3"
+                style={{ color: headingColor }}
+              >
                 {result.title}
               </h3>
 
@@ -786,7 +823,7 @@ export default function Quiz() {
                 </span>
                 <span
                   className="text-2xl font-light"
-                  style={{ color: "rgba(255,255,255,0.2)" }}
+                  style={{ color: resultDimColor }}
                 >
                   / {questions.length}
                 </span>
@@ -794,7 +831,7 @@ export default function Quiz() {
 
               <p
                 className="text-sm leading-relaxed mb-8 max-w-xs mx-auto"
-                style={{ color: "rgba(255,255,255,0.45)" }}
+                style={{ color: resultMsgColor }}
               >
                 {result.msg}
               </p>
@@ -858,9 +895,9 @@ export default function Quiz() {
                   whileTap={{ scale: 0.97 }}
                   className="flex items-center gap-2 px-7 py-3 rounded-xl font-semibold text-sm transition-all"
                   style={{
-                    color: "rgba(255,255,255,0.6)",
-                    border: "1.5px solid rgba(255,255,255,0.1)",
-                    background: "rgba(255,255,255,0.04)",
+                    color: contactBtnText,
+                    border: `1.5px solid ${contactBtnBorder}`,
+                    background: contactBtnBg,
                   }}
                 >
                   <ChatBubbleBottomCenterTextIcon className="w-4 h-4" />
